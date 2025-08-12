@@ -1,0 +1,109 @@
+<concept_spec>
+
+concept Simulation
+
+purpose
+    to control the execution and state management of the plank-ocean physics simulation
+
+state
+    a set of Simulations with
+        a current_time Float
+        a time_step Float
+        a is_running Boolean
+        a max_time Float
+        a plank Planks
+        a ocean Oceans
+        a waves WaveSystems
+        a force_calculator ForceCalculators
+        a simulation_data Array[SimulationFrame]
+
+    a set of SimulationFrames with
+        a timestamp Float
+        a plank_position Vector3
+        a plank_orientation Quaternion
+        a plank_velocity Vector3
+        a plank_angular_velocity Vector3
+        a forces_applied Vector3
+        a torques_applied Vector3
+        a wave_height_at_plank Float
+
+actions
+    create (sim: Simulations, time_step: Float, max_time: Float) : (sim: Simulations)
+        create a new simulation instance
+        set current_time to 0.0
+        set time_step to time_step (default 0.01 seconds)
+        set is_running to false
+        set max_time to max_time
+        initialize empty simulation_data array
+        return the simulation reference
+    
+    initialize_components (sim: Simulations, plank: Planks, ocean: Oceans, 
+                          waves: WaveSystems, calc: ForceCalculators) : (sim: Simulations)
+        associate simulation with physical components
+        set plank to plank
+        set ocean to ocean
+        set waves to waves
+        set force_calculator to calc
+        return the simulation reference
+    
+    start (sim: Simulations) : (sim: Simulations)
+        begin simulation execution
+        set is_running to true
+        return the simulation reference
+    
+    pause (sim: Simulations) : (sim: Simulations)
+        pause simulation execution
+        set is_running to false
+        return the simulation reference
+    
+    step (sim: Simulations) : (sim: Simulations, frame: SimulationFrames)
+        execute one simulation time step
+        if not is_running, return without changes
+        
+        advance waves time by time_step
+        calculate submerged volume and wetted area for plank
+        calculate all forces and torques on plank
+        update plank state using force integration
+        increment current_time by time_step
+        
+        create new simulation frame with current state
+        add frame to simulation_data
+        
+        if current_time >= max_time, set is_running to false
+        return simulation reference and frame data
+    
+    reset (sim: Simulations, initial_plank_state: Planks) : (sim: Simulations)
+        reset simulation to initial conditions
+        set current_time to 0.0
+        set is_running to false
+        restore plank to initial_plank_state
+        clear simulation_data array
+        return the simulation reference
+    
+    save_state (sim: Simulations, filename: String) : (sim: Simulations)
+        save current simulation state to file
+        serialize all component states and simulation data
+        write to JSON file with specified filename
+        return the simulation reference
+    
+    load_state (sim: Simulations, filename: String) : (sim: Simulations)
+        load simulation state from file
+        deserialize component states and simulation data
+        restore simulation to saved state
+        return the simulation reference
+    
+    get_current_frame (sim: Simulations) : (frame: SimulationFrames)
+        create frame representing current simulation state
+        return frame with current plank state and forces
+    
+    get_simulation_summary (sim: Simulations) : (summary: Map[String, Float])
+        calculate summary statistics for simulation run
+        return metrics like average position, max forces, etc.
+
+operational principle
+    after create (sim: s, time_step: 0.01, max_time: 10.0) : (sim: s)
+    and start (sim: s) : (sim: s)
+    and step (sim: s) : (sim: s, frame: f)
+    then s.current_time equals 0.01 and f.timestamp equals 0.01
+
+</concept_spec>

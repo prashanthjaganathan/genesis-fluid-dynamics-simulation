@@ -1,0 +1,79 @@
+<concept_spec>
+
+concept Forces
+
+purpose
+    to calculate and apply all physical forces acting on floating objects in marine environment
+
+state
+    a set of ForceCalculators with
+        a gravity_acceleration Float
+        a air_density Float
+        a drag_coefficients Map[String, Float]
+
+actions
+    create (calc: ForceCalculators) : (calc: ForceCalculators)
+        create a new force calculator
+        set gravity_acceleration to 9.81 m/s²
+        set air_density to 1.225 kg/m³
+        initialize drag_coefficients with typical values
+        return the calculator reference
+    
+    calculate_buoyancy (calc: ForceCalculators, plank: Planks, ocean: Oceans, 
+                       submerged_volume: Float) : (force: Vector3)
+        calculate buoyant force using Archimedes' principle
+        force = water_density * gravity * submerged_volume * [0, 1, 0]
+        return upward buoyant force vector
+    
+    calculate_drag (calc: ForceCalculators, plank: Planks, ocean: Oceans, 
+                   water_velocity: Vector3, wetted_area: Float) : (force: Vector3)
+        calculate drag force opposing relative motion
+        relative_velocity = plank.linear_velocity - water_velocity
+        drag_force = -0.5 * water_density * |relative_velocity|² * drag_coefficient * wetted_area * direction
+        return drag force vector
+    
+    calculate_gravity (calc: ForceCalculators, plank: Planks) : (force: Vector3)
+        calculate gravitational force
+        force = plank.mass * gravity_acceleration * [0, -1, 0]
+        return downward gravitational force
+    
+    calculate_wave_forces (calc: ForceCalculators, plank: Planks, waves: WaveSystems, 
+                          time: Float) : (force: Vector3, torque: Vector3)
+        calculate forces due to wave-induced water motion
+        integrate pressure and velocity fields over wetted surface
+        account for added mass and wave radiation damping
+        return force and torque vectors
+    
+    calculate_pressure_forces (calc: ForceCalculators, plank: Planks, ocean: Oceans, 
+                              subvolume_centers: Array[Vector3], water_heights: Array[Float]) : (force: Vector3, torque: Vector3)
+        calculate hydrostatic and hydrodynamic pressure forces
+        for each submerged sub-volume:
+            calculate pressure at center
+            compute force on sub-volume
+            calculate torque about center of mass
+        return total force and torque vectors
+    
+    calculate_total_forces (calc: ForceCalculators, plank: Planks, ocean: Oceans, 
+                           waves: WaveSystems, time: Float) : (force: Vector3, torque: Vector3)
+        calculate all forces and torques acting on plank
+        sum contributions from:
+            - buoyancy
+            - gravity
+            - drag
+            - wave forces
+            - pressure forces
+        return total force and torque vectors
+    
+    apply_forces (calc: ForceCalculators, plank: Planks, force: Vector3, torque: Vector3, 
+                 delta_t: Float) : (plank: Planks)
+        integrate forces and torques to update plank state
+        update linear and angular velocities
+        update position and orientation
+        return updated plank reference
+
+operational principle
+    after create (calc: c) : (calc: c)
+    and calculate_gravity (calc: c, plank: p) : (force: f)
+    then f[1] < 0  // gravity points downward
+
+</concept_spec>

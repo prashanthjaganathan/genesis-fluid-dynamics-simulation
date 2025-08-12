@@ -1,0 +1,83 @@
+<concept_spec>
+
+concept Plank
+
+purpose
+    to represent a floating wooden plank with physical properties and state in marine environment
+
+state
+    a set of Planks with
+        a position Vector3
+        a orientation Quaternion
+        a linear_velocity Vector3
+        a angular_velocity Vector3
+        a mass Float
+        a dimensions Vector3  // length, width, thickness
+        a density Float
+        a center_of_mass Vector3
+        a moment_of_inertia Matrix3x3
+        a submerged_volume Float
+        a wetted_surface_area Float
+
+actions
+    create (plank: Planks, position: Vector3, dimensions: Vector3, density: Float) : (plank: Planks)
+        create a new plank with specified properties
+        set position to specified position
+        set orientation to identity quaternion (no rotation)
+        set linear_velocity to [0, 0, 0]
+        set angular_velocity to [0, 0, 0]
+        set dimensions to specified dimensions
+        set density to density (typical wood: 500-800 kg/m³)
+        calculate mass from dimensions and density
+        calculate center_of_mass (geometric center for uniform density)
+        calculate moment_of_inertia tensor for rectangular solid
+        set submerged_volume to 0.0
+        set wetted_surface_area to 0.0
+        return the plank reference
+    
+    update_state (plank: Planks, position: Vector3, orientation: Quaternion, 
+                  linear_vel: Vector3, angular_vel: Vector3) : (plank: Planks)
+        update kinematic state of the plank
+        set position to position
+        set orientation to orientation
+        set linear_velocity to linear_vel
+        set angular_velocity to angular_vel
+        return the plank reference
+    
+    calculate_submerged_volume (plank: Planks, water_surface_height: Function) : (plank: Planks, volume: Float)
+        determine which parts of plank are below water surface
+        discretize plank into sub-volumes
+        check each sub-volume against water surface height
+        sum volumes of submerged sub-volumes
+        update submerged_volume
+        return plank reference and total submerged volume
+    
+    calculate_wetted_area (plank: Planks, water_surface_height: Function) : (plank: Planks, area: Float)
+        calculate surface area of plank in contact with water
+        consider plank orientation and water surface intersection
+        update wetted_surface_area
+        return plank reference and wetted area
+    
+    get_subvolume_centers (plank: Planks, resolution: Integer) : (centers: Array[Vector3])
+        divide plank into resolution³ sub-volumes
+        calculate center position of each sub-volume in world coordinates
+        account for plank position and orientation
+        return array of sub-volume center positions
+    
+    apply_force (plank: Planks, force: Vector3, point: Vector3) : (plank: Planks)
+        apply force at specified point on plank
+        calculate resulting torque about center of mass
+        update accelerations (for integration in physics engine)
+        return the plank reference
+    
+    get_corners (plank: Planks) : (corners: Array[Vector3])
+        calculate world positions of plank's 8 corners
+        account for current position and orientation
+        return array of corner positions
+
+operational principle
+    after create (plank: p, position: [0, 0, 0], dimensions: [2, 0.3, 0.1], density: 600) : (plank: p)
+    and calculate_submerged_volume (plank: p, water_surface: sea_level) : (plank: p, volume: v)
+    then v > 0 if any part of plank is below water surface
+
+</concept_spec>

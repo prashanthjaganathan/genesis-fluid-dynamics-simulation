@@ -1,0 +1,72 @@
+<concept_spec>
+
+concept Waves
+
+purpose
+    to model ocean wave dynamics and surface perturbations affecting floating objects
+
+state
+    a set of WaveSystems with
+        a wave_components Array[WaveComponent]
+        a sea_state String
+        a significant_wave_height Float
+        a peak_period Float
+        a time Float
+
+    a set of WaveComponents with
+        a amplitude Float
+        a wavelength Float
+        a frequency Float
+        a direction Vector2
+        a phase Float
+
+actions
+    create (waves: WaveSystems, sea_state: String) : (waves: WaveSystems)
+        create a new wave system with specified sea state
+        initialize empty wave_components array
+        set time to 0.0
+        set sea_state to specified state
+        return the waves reference
+    
+    add_wave (waves: WaveSystems, amplitude: Float, wavelength: Float, direction: Vector2) : (waves: WaveSystems)
+        create new wave component with specified parameters
+        calculate frequency from wavelength using deep water dispersion
+        set random phase between 0 and 2π
+        add component to wave_components array
+        return the waves reference
+    
+    generate_sea_state (waves: WaveSystems, significant_height: Float, peak_period: Float) : (waves: WaveSystems)
+        generate realistic wave spectrum based on Pierson-Moskowitz or JONSWAP
+        create multiple wave components with appropriate amplitudes and frequencies
+        set significant_wave_height to significant_height
+        set peak_period to peak_period
+        return the waves reference
+    
+    advance_time (waves: WaveSystems, delta_t: Float) : (waves: WaveSystems)
+        increment time by delta_t
+        update wave phases based on frequencies
+        return the waves reference
+    
+    get_height_at (waves: WaveSystems, position: Vector2, time: Float) : (height: Float)
+        calculate wave elevation at specified position and time
+        sum contributions from all wave components
+        return total wave height above mean sea level
+    
+    get_velocity_at (waves: WaveSystems, position: Vector3, time: Float) : (velocity: Vector3)
+        calculate water particle velocity at specified position and time
+        account for depth attenuation
+        sum contributions from all wave components
+        return velocity vector
+    
+    get_acceleration_at (waves: WaveSystems, position: Vector3, time: Float) : (acceleration: Vector3)
+        calculate water particle acceleration at specified position and time
+        differentiate velocity field
+        return acceleration vector
+
+operational principle
+    after create (waves: w, sea_state: "calm") : (waves: w)
+    and add_wave (waves: w, amplitude: 0.5, wavelength: 10.0, direction: [1, 0]) : (waves: w)
+    and get_height_at (waves: w, position: [0, 0], time: 0) : (height: h)
+    then h equals approximately 0.5
+
+</concept_spec>

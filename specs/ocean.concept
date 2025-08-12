@@ -1,0 +1,51 @@
+<concept_spec>
+
+concept Ocean
+
+purpose
+    to represent the marine environment with physical properties affecting floating objects
+
+state
+    a set of Oceans with
+        a water_density Float
+        a water_temperature Float
+        a salinity Float
+        a current_velocity Vector3
+        a viscosity Float
+        a surface_tension Float
+
+actions
+    create (ocean: Oceans, density: Float, temperature: Float, salinity: Float) : (ocean: Oceans)
+        create a new ocean with specified physical properties
+        set water_density to density (default 1025 kg/m³)
+        set water_temperature to temperature (default 15°C)
+        set salinity to salinity (default 35 ppt)
+        set current_velocity to [0, 0, 0]
+        set viscosity to 0.001 Pa·s
+        set surface_tension to 0.073 N/m
+        return the ocean reference
+    
+    set_current (ocean: Oceans, velocity: Vector3) : (ocean: Oceans)
+        update the current velocity of the ocean
+        set current_velocity to velocity
+        return the ocean reference
+    
+    update_properties (ocean: Oceans, temperature: Float, salinity: Float) : (ocean: Oceans)
+        update temperature and salinity
+        recalculate density based on new temperature and salinity
+        return the ocean reference
+    
+    get_density_at (ocean: Oceans, position: Vector3) : (density: Float)
+        return water density at specified position
+        account for depth-dependent density variations
+    
+    get_current_at (ocean: Oceans, position: Vector3) : (velocity: Vector3)
+        return current velocity at specified position
+        interpolate from current_velocity field
+
+operational principle
+    after create (ocean: o, density: 1025.0, temperature: 15.0, salinity: 35.0) : (ocean: o)
+    and get_density_at (ocean: o, position: [0, 0, 0]) : (density: d)
+    then d equals approximately 1025.0
+
+</concept_spec>
